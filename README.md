@@ -1,6 +1,6 @@
-# 译 Tradutor instantâneo PT-BR → 中文
+# 译 Tradutor instantâneo PT-BR ⇄ 中文
 
-Tradutor em tempo real de **português do Brasil** para **chinês simplificado**, com pinyin, pronúncia em voz alta, ditado por voz e histórico.
+Tradutor em tempo real entre **português do Brasil** e **chinês simplificado**, nos dois sentidos, com pinyin, pronúncia em voz alta, ditado por voz e histórico.
 
 ## Como usar
 **Use online:** https://esmeraldorg-alt.github.io/tradutor-pt-zh/

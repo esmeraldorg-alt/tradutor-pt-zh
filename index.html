@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tradutor PT → 中文</title>
-<meta name="description" content="Tradutor instantâneo de português (Brasil) para chinês simplificado, com pinyin e pronúncia.">
+<title>Tradutor PT ⇄ 中文</title>
+<meta name="description" content="Tradutor instantâneo entre português (Brasil) e chinês simplificado, nos dois sentidos, com pinyin e voz.">
 <style>
   :root {
     --bg: #f6f5f2;
@@ -52,11 +52,11 @@
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 280px; }
   .card-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .9rem; color: var(--muted); gap: 8px; }
   .card-head .title { font-weight: 600; color: var(--text); }
-  .card-body { flex: 1; position: relative; }
+  .card-body { flex: 1; position: relative; display: flex; flex-direction: column; }
   .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 
   textarea {
-    width: 100%; height: 100%; min-height: 220px; resize: vertical; border: 0; outline: none; background: transparent;
+    width: 100%; flex: 1; min-height: 220px; resize: vertical; border: 0; outline: none; background: transparent;
     color: var(--text); font: inherit; font-size: 1.15rem; padding: 14px; display: block;
   }
   textarea::placeholder { color: var(--muted); }
@@ -67,6 +67,15 @@
   .output rt { font-size: .5em; color: var(--muted); letter-spacing: 0; }
   .pinyin-line { padding: 0 14px 14px; color: var(--muted); font-size: 1rem; }
   .pinyin-line:empty { display: none; }
+  .output.lang-pt { font-size: 1.25rem; line-height: 1.6; }
+  #srcPinyin { padding-top: 0; }
+
+  .mics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .mics .mic { justify-content: center; min-height: 52px; font-size: 1.05rem; font-weight: 600; border-radius: 12px; background: var(--surface); }
+  .mics .mic.active { background: var(--accent); border-color: var(--accent); color: #fff; animation: pulse 1.2s infinite ease-in-out; }
+  @media (max-width: 520px) { .mics { gap: 8px; } .mics .mic { font-size: .95rem; padding: 6px 8px; } }
+  .toggles { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag { font-size: .7rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-right: 4px; }
 
   .status { font-size: .82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
@@ -115,25 +124,33 @@
 <div class="wrap">
   <header>
     <h1><span class="logo" aria-hidden="true">译</span> Tradutor instantâneo</h1>
-    <div class="langs"><b>Português (BR)</b> → <b>中文 (简体)</b>
+    <div class="langs">
+      <b id="langFrom">Português (BR)</b>
+      <button id="swapBtn" title="Inverter idiomas" aria-label="Inverter idiomas">⇄</button>
+      <b id="langTo">中文 (简体)</b>
       <button id="themeBtn" title="Alternar tema" aria-label="Alternar tema claro/escuro">◐</button>
     </div>
   </header>
 
+  <div class="mics">
+    <button id="micPt" class="mic" title="Fale em português e traduza para chinês">🎤 Falar português</button>
+    <button id="micZh" class="mic" title="Ouça alguém falando chinês e traduza para português">🎤 Ouvir chinês</button>
+  </div>
+
   <div class="grid">
     <div class="card">
       <div class="card-head">
-        <span class="title">Português</span>
+        <span class="title" id="srcTitle">Português</span>
         <span class="count" id="count">0 / 5000</span>
       </div>
       <div class="card-body">
-        <label for="src" class="sr-only">Texto em português</label>
-        <textarea id="src" maxlength="5000" placeholder="Digite ou fale em português… a tradução aparece na hora." autofocus></textarea>
+        <label for="src" class="sr-only" id="srcLabel">Texto em português</label>
+        <textarea id="src" maxlength="5000" placeholder="" autofocus></textarea>
+        <div class="pinyin-line" id="srcPinyin"></div>
       </div>
       <div class="card-foot">
         <div class="btns">
-          <button id="micBtn" title="Falar em português">🎤 Falar</button>
-          <button id="speakPtBtn" title="Ouvir em português">🔊 Ouvir</button>
+          <button id="speakSrcBtn" title="Ouvir o texto original">🔊 Ouvir</button>
           <button id="clearBtn" title="Limpar (Esc)">✕ Limpar</button>
         </div>
         <span class="status" id="status"><span class="dot"></span><span id="statusText">Pronto</span></span>
@@ -142,8 +159,11 @@
 
     <div class="card">
       <div class="card-head">
-        <span class="title">中文 (简体)</span>
-        <label class="toggle"><input type="checkbox" id="pinyinToggle" checked> Pinyin</label>
+        <span class="title" id="outTitle">中文 (简体)</span>
+        <span class="toggles">
+          <label class="toggle" title="Ler a tradução em voz alta depois de usar o microfone"><input type="checkbox" id="autoSpeak"> Ler em voz alta</label>
+          <label class="toggle"><input type="checkbox" id="pinyinToggle" checked> Pinyin</label>
+        </span>
       </div>
       <div class="card-body">
         <div class="output placeholder" id="out" aria-live="polite">A tradução aparecerá aqui.</div>
@@ -151,8 +171,8 @@
       </div>
       <div class="card-foot">
         <div class="btns">
-          <button id="speakZhBtn" title="Ouvir em chinês" disabled>🔊 Ouvir</button>
-          <button id="slowBtn" title="Pronúncia lenta">🐢 Lento</button>
+          <button id="speakOutBtn" title="Ouvir a tradução" disabled>🔊 Ouvir</button>
+          <button id="slowBtn" title="Chinês mais devagar">🐢 Lento</button>
           <button id="copyBtn" title="Copiar tradução" disabled>⧉ Copiar</button>
           <button id="saveBtn" title="Salvar no histórico" disabled>☆ Salvar</button>
         </div>
@@ -168,7 +188,7 @@
     <ul class="hist-list" id="hist"></ul>
   </section>
 
-  <footer>Atalhos: <b>Ctrl + Enter</b> traduz já · <b>Esc</b> limpa · <b>Ctrl + Shift + C</b> copia a tradução</footer>
+  <footer>Digite em português <b>ou</b> em chinês: o sentido da tradução muda sozinho.<br>Atalhos: <b>Ctrl + Enter</b> traduz já · <b>Esc</b> limpa · <b>Ctrl + Shift + C</b> copia a tradução</footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -182,14 +202,34 @@
   const MAX_HISTORY = 30;
   const HIST_KEY = 'tradutor-pt-zh:historico';
   const THEME_KEY = 'tradutor-pt-zh:tema';
-  const QUICK = ['Olá, tudo bem?', 'Obrigado!', 'Quanto custa?', 'Onde fica o banheiro?', 'Eu não entendo.', 'Prazer em conhecer você.', 'Pode falar mais devagar?'];
+  const DIR_KEY = 'tradutor-pt-zh:sentido';
+  const AUTOSPEAK_KEY = 'tradutor-pt-zh:ler-auto';
+
+  // Os dois sentidos de tradução.
+  const DIRS = {
+    'pt-zh': {
+      from: 'Português (BR)', to: '中文 (简体)', srcTitle: 'Português', outTitle: '中文 (简体)',
+      srcLang: 'pt-BR', outLang: 'zh-CN', gsl: 'pt', gtl: 'zh-CN', mm: 'pt-BR|zh-CN',
+      placeholder: 'Digite ou fale em português… a tradução aparece na hora.',
+      phrases: ['Olá, tudo bem?', 'Obrigado!', 'Quanto custa?', 'Onde fica o banheiro?', 'Eu não entendo.', 'Prazer em conhecer você.', 'Pode falar mais devagar?']
+    },
+    'zh-pt': {
+      from: '中文 (简体)', to: 'Português (BR)', srcTitle: '中文 (简体)', outTitle: 'Português',
+      srcLang: 'zh-CN', outLang: 'pt-BR', gsl: 'zh-CN', gtl: 'pt', mm: 'zh-CN|pt-BR',
+      placeholder: '输入或说中文… Digite, cole ou toque em “🎤 Ouvir chinês”.',
+      phrases: ['你好！', '谢谢。', '多少钱？', '洗手间在哪里？', '我听不懂。', '请再说一遍。', '欢迎来到中国！']
+    }
+  };
 
   // ---------- Elementos ----------
   const $ = (id) => document.getElementById(id);
-  const src = $('src'), out = $('out'), pinyinLine = $('pinyinLine'), count = $('count');
+  const src = $('src'), out = $('out'), pinyinLine = $('pinyinLine'), srcPinyin = $('srcPinyin'), count = $('count');
   const status = $('status'), statusText = $('statusText'), engineEl = $('engine');
-  const pinyinToggle = $('pinyinToggle');
-  const btn = { mic: $('micBtn'), speakPt: $('speakPtBtn'), clear: $('clearBtn'), speakZh: $('speakZhBtn'), slow: $('slowBtn'), copy: $('copyBtn'), save: $('saveBtn'), clearHist: $('clearHistBtn'), theme: $('themeBtn') };
+  const pinyinToggle = $('pinyinToggle'), autoSpeak = $('autoSpeak');
+  const btn = {
+    micPt: $('micPt'), micZh: $('micZh'), swap: $('swapBtn'), speakSrc: $('speakSrcBtn'), clear: $('clearBtn'),
+    speakOut: $('speakOutBtn'), slow: $('slowBtn'), copy: $('copyBtn'), save: $('saveBtn'), clearHist: $('clearHistBtn'), theme: $('themeBtn')
+  };
 
   // ---------- Armazenamento seguro ----------
   const store = {
@@ -198,13 +238,13 @@
   };
 
   // ---------- Motores de tradução ----------
-  // Divide textos longos em pedaços, respeitando quebras de frase.
+  // Divide textos longos em pedaços, respeitando quebras de frase (inclusive pontuação chinesa).
   function chunk(text, size) {
     if (text.length <= size) return [text];
     const parts = [];
     let rest = text;
     while (rest.length > size) {
-      let cut = Math.max(rest.lastIndexOf('\n', size), rest.lastIndexOf('. ', size), rest.lastIndexOf('! ', size), rest.lastIndexOf('? ', size));
+      let cut = Math.max(...['\n', '. ', '! ', '? ', '。', '！', '？'].map((s) => rest.lastIndexOf(s, size)));
       if (cut < size * 0.5) cut = rest.lastIndexOf(' ', size);
       if (cut <= 0) cut = size; else cut += 1;
       parts.push(rest.slice(0, cut));
@@ -218,8 +258,8 @@
     {
       name: 'Google',
       max: 1800,
-      async translate(text, signal) {
-        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=zh-CN&dt=t&q=' + encodeURIComponent(text);
+      async translate(text, d, signal) {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${d.gsl}&tl=${d.gtl}&dt=t&q=` + encodeURIComponent(text);
         const r = await fetch(url, { signal });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const data = await r.json();
@@ -230,8 +270,8 @@
     {
       name: 'MyMemory',
       max: 450,
-      async translate(text, signal) {
-        const url = 'https://api.mymemory.translated.net/get?langpair=pt-BR|zh-CN&q=' + encodeURIComponent(text);
+      async translate(text, d, signal) {
+        const url = `https://api.mymemory.translated.net/get?langpair=${d.mm}&q=` + encodeURIComponent(text);
         const r = await fetch(url, { signal });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const data = await r.json();
@@ -242,7 +282,7 @@
     }
   ];
 
-  async function translate(text, signal) {
+  async function translate(text, d, signal) {
     let lastErr;
     for (const eng of engines) {
       try {
@@ -252,7 +292,7 @@
           // Preserva espaços/quebras nas bordas de cada pedaço.
           const lead = p.match(/^\s*/)[0], trail = p.match(/\s*$/)[0];
           const core = p.trim();
-          results.push(lead + (core ? await eng.translate(core, signal) : '') + trail);
+          results.push(lead + (core ? await eng.translate(core, d, signal) : '') + trail);
         }
         return { text: results.join(''), engine: eng.name };
       } catch (e) {
@@ -277,60 +317,105 @@
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function render(zh) {
-    current.zh = zh;
-    const has = !!zh;
+  // ---------- Sentido da tradução ----------
+  let dir = DIRS[store.get(DIR_KEY, 'pt-zh')] ? store.get(DIR_KEY, 'pt-zh') : 'pt-zh';
+  const D = () => DIRS[dir];
+  const isZh = (lang) => lang.startsWith('zh');
+
+  // Detecta o idioma do texto digitado: mais ideogramas que letras latinas → chinês.
+  function detectDir(text) {
+    const cjk = (text.match(/[㐀-鿿豈-﫿]/g) || []).length;
+    const latin = (text.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+    if (cjk > latin) return 'zh-pt';
+    if (latin > 0) return 'pt-zh';
+    return null;
+  }
+
+  function setDir(newDir) {
+    if (!DIRS[newDir]) return;
+    dir = newDir;
+    store.set(DIR_KEY, dir);
+    const d = D();
+    $('langFrom').textContent = d.from;
+    $('langTo').textContent = d.to;
+    $('srcTitle').textContent = d.srcTitle;
+    $('outTitle').textContent = d.outTitle;
+    $('srcLabel').textContent = 'Texto em ' + d.srcTitle;
+    src.placeholder = d.placeholder;
+    src.lang = d.srcLang;
+    out.lang = d.outLang;
+    out.classList.toggle('lang-pt', !isZh(d.outLang));
+    renderPhrases();
+    renderSrcPinyin();
+  }
+
+  function renderSrcPinyin() {
+    srcPinyin.textContent = isZh(D().srcLang) && pinyinToggle.checked ? pinyinString(src.value.trim()) : '';
+  }
+
+  function render(text) {
+    current.out = text;
+    const has = !!text;
     out.classList.toggle('placeholder', !has);
-    [btn.speakZh, btn.copy, btn.save].forEach((b) => (b.disabled = !has));
+    [btn.speakOut, btn.copy, btn.save].forEach((b) => (b.disabled = !has));
     pinyinLine.textContent = '';
     if (!has) { out.textContent = 'A tradução aparecerá aqui.'; return; }
 
-    const parts = pinyinToggle.checked ? pinyinParts(zh) : null;
+    const parts = isZh(D().outLang) && pinyinToggle.checked ? pinyinParts(text) : null;
     if (parts && Array.isArray(parts)) {
       out.innerHTML = parts.map((p) =>
         p.isZh ? `<ruby>${esc(p.origin)}<rt>${esc(p.pinyin)}</rt></ruby>` : esc(p.origin)
       ).join('');
     } else {
-      out.textContent = zh;
-      if (pinyinToggle.checked) pinyinLine.textContent = pinyinString(zh);
+      out.textContent = text;
+      if (isZh(D().outLang) && pinyinToggle.checked) pinyinLine.textContent = pinyinString(text);
     }
   }
 
   // ---------- Fluxo instantâneo ----------
   const cache = new Map();
-  const current = { pt: '', zh: '' };
+  const current = { src: '', out: '' };
   let timer = null, controller = null, reqId = 0;
+  let speakWhenDone = false; // depois de usar o microfone, lê a tradução (se "Ler em voz alta" estiver ligado)
 
   function setStatus(kind, text) {
     status.className = 'status ' + (kind || '');
     statusText.textContent = text;
   }
 
+  function finish(res) {
+    render(res.text);
+    setStatus('ok', 'Traduzido');
+    engineEl.textContent = 'via ' + res.engine;
+    if (speakWhenDone && autoSpeak.checked) speak(res.text, D().outLang);
+    speakWhenDone = false;
+  }
+
   async function run() {
     clearTimeout(timer);
     const text = src.value;
     const key = text.trim();
-    current.pt = key;
+    current.src = key;
+    renderSrcPinyin();
     if (!key) { if (controller) controller.abort(); render(''); setStatus('', 'Pronto'); engineEl.textContent = ''; return; }
 
-    if (cache.has(key)) {
-      const c = cache.get(key);
-      render(c.text); setStatus('ok', 'Traduzido'); engineEl.textContent = 'via ' + c.engine;
-      return;
-    }
+    const detected = detectDir(key);
+    if (detected && detected !== dir) setDir(detected);
+
+    const cacheKey = dir + '|' + key;
+    if (cache.has(cacheKey)) { finish(cache.get(cacheKey)); return; }
 
     if (controller) controller.abort();
     controller = new AbortController();
     const id = ++reqId;
+    const d = D();
     setStatus('loading', 'Traduzindo…');
     try {
-      const res = await translate(text, controller.signal);
+      const res = await translate(text, d, controller.signal);
       if (id !== reqId) return;
       res.text = res.text.trim();
-      cache.set(key, res);
-      render(res.text);
-      setStatus('ok', 'Traduzido');
-      engineEl.textContent = 'via ' + res.engine;
+      cache.set(cacheKey, res);
+      finish(res);
     } catch (e) {
       if (e.name === 'AbortError' || id !== reqId) return;
       setStatus('err', navigator.onLine ? 'Erro ao traduzir — tente de novo' : 'Sem internet');
@@ -344,9 +429,20 @@
     timer = setTimeout(run, DEBOUNCE_MS);
   }
 
+  function setSource(text) { src.value = text; schedule(); run(); }
+
   src.addEventListener('input', schedule);
-  pinyinToggle.addEventListener('change', () => render(current.zh));
-  window.addEventListener('load', () => { if (current.zh) render(current.zh); });
+  pinyinToggle.addEventListener('change', () => { render(current.out); renderSrcPinyin(); });
+  autoSpeak.checked = store.get(AUTOSPEAK_KEY, true);
+  autoSpeak.addEventListener('change', () => store.set(AUTOSPEAK_KEY, autoSpeak.checked));
+  window.addEventListener('load', () => { render(current.out); renderSrcPinyin(); });
+
+  btn.swap.onclick = () => {
+    // Inverte: a tradução atual vira o texto de entrada.
+    const prevOut = current.out;
+    setDir(dir === 'pt-zh' ? 'zh-pt' : 'pt-zh');
+    if (prevOut) setSource(prevOut); else { render(''); src.focus(); }
+  };
 
   // ---------- Voz (fala e reconhecimento) ----------
   // Dentro do app Android, a voz e a área de transferência usam recursos nativos.
@@ -354,48 +450,84 @@
   let slow = false;
   function speak(text, lang) {
     if (!text) return;
-    if (NATIVE) { NATIVE.speak(text, lang, lang.startsWith('zh') && slow ? 0.6 : 1); return; }
+    const rate = isZh(lang) && slow ? 0.6 : 1;
+    if (NATIVE) { NATIVE.speak(text, lang, rate); return; }
     if (!('speechSynthesis' in window)) return toast('Seu navegador não suporta leitura em voz alta');
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
-    u.rate = lang.startsWith('zh') && slow ? 0.6 : 1;
+    u.rate = rate;
     const voice = speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith(lang.toLowerCase()));
     if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   }
-  btn.speakZh.onclick = () => speak(current.zh, 'zh-CN');
-  btn.speakPt.onclick = () => speak(src.value.trim(), 'pt-BR');
+  btn.speakOut.onclick = () => speak(current.out, D().outLang);
+  btn.speakSrc.onclick = () => speak(src.value.trim(), D().srcLang);
   btn.slow.onclick = () => { slow = !slow; btn.slow.classList.toggle('active', slow); };
 
+  // Microfone: cada botão ouve um idioma e já ajusta o sentido da tradução.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, listening = false;
-  if (!SR && !NATIVE) { btn.mic.disabled = true; btn.mic.title = 'Reconhecimento de voz não suportado neste navegador'; }
-  window.__nativeSpeechResult = (t) => {
-    btn.mic.classList.remove('active');
-    if (!t) return;
-    src.value = (src.value ? src.value.replace(/\s*$/, ' ') : '') + t;
-    schedule();
+  const MICS = {
+    'pt-zh': { el: btn.micPt, lang: 'pt-BR', label: '🎤 Falar português' },
+    'zh-pt': { el: btn.micZh, lang: 'zh-CN', label: '🎤 Ouvir chinês' }
   };
-  btn.mic.onclick = () => {
-    if (NATIVE) { btn.mic.classList.add('active'); NATIVE.listen('pt-BR'); return; }
+  let rec = null, listeningDir = null, nativeDir = null;
+  if (!SR && !NATIVE) {
+    Object.values(MICS).forEach((m) => { m.el.disabled = true; m.el.title = 'Reconhecimento de voz não suportado neste navegador (use o Chrome)'; });
+  }
+
+  function prepareMic(micDir) {
+    // Se o texto atual é do outro idioma, começa do zero para não misturar.
+    if (micDir !== dir) src.value = '';
+    setDir(micDir);
+    return src.value ? src.value.replace(/\s*$/, ' ') : '';
+  }
+
+  function resetMicButtons() {
+    Object.values(MICS).forEach((m) => { m.el.classList.remove('active'); m.el.textContent = m.label; });
+  }
+
+  window.__nativeSpeechResult = (t) => {
+    resetMicButtons();
+    const micDir = nativeDir; nativeDir = null;
+    if (!t || !micDir) return;
+    const base = prepareMic(micDir);
+    speakWhenDone = true;
+    setSource(base + t);
+  };
+
+  function startMic(micDir) {
+    const m = MICS[micDir];
+    if (NATIVE) {
+      nativeDir = micDir;
+      m.el.classList.add('active');
+      NATIVE.listen(m.lang);
+      return;
+    }
     if (!SR) return;
-    if (listening) { rec.stop(); return; }
+    if (listeningDir) { rec.stop(); return; } // tocar de novo para de ouvir
+    const base = prepareMic(micDir);
     rec = new SR();
-    rec.lang = 'pt-BR';
+    rec.lang = m.lang;
     rec.interimResults = true;
     rec.continuous = false;
-    const base = src.value ? src.value.replace(/\s*$/, ' ') : '';
+    let finalText = '';
     rec.onresult = (ev) => {
       let t = '';
       for (const r of ev.results) t += r[0].transcript;
+      finalText = t;
       src.value = base + t;
       schedule();
     };
-    rec.onstart = () => { listening = true; btn.mic.classList.add('active'); btn.mic.textContent = '■ Parar'; };
-    rec.onend = rec.onerror = () => { listening = false; btn.mic.classList.remove('active'); btn.mic.textContent = '🎤 Falar'; };
+    rec.onstart = () => { listeningDir = micDir; resetMicButtons(); m.el.classList.add('active'); m.el.textContent = '■ Parar'; };
+    rec.onend = rec.onerror = () => {
+      listeningDir = null; resetMicButtons();
+      if (finalText) { speakWhenDone = true; run(); }
+    };
     rec.start();
-  };
+  }
+  btn.micPt.onclick = () => startMic('pt-zh');
+  btn.micZh.onclick = () => startMic('zh-pt');
 
   // ---------- Copiar, limpar, toast ----------
   let toastTimer;
@@ -405,11 +537,11 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
   }
   async function copy() {
-    if (!current.zh) return;
-    if (NATIVE) { NATIVE.copy(current.zh); toast('Tradução copiada'); return; }
-    try { await navigator.clipboard.writeText(current.zh); toast('Tradução copiada'); }
+    if (!current.out) return;
+    if (NATIVE) { NATIVE.copy(current.out); toast('Tradução copiada'); return; }
+    try { await navigator.clipboard.writeText(current.out); toast('Tradução copiada'); }
     catch {
-      const ta = document.createElement('textarea'); ta.value = current.zh; document.body.appendChild(ta); ta.select();
+      const ta = document.createElement('textarea'); ta.value = current.out; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); toast('Tradução copiada'); } catch { toast('Não foi possível copiar'); }
       ta.remove();
     }
@@ -419,35 +551,45 @@
   btn.clear.onclick = clearAll;
 
   // ---------- Histórico ----------
-  let history = store.get(HIST_KEY, []);
+  // Formato antigo {pt, zh} continua funcionando (era sempre português → chinês).
+  let history = store.get(HIST_KEY, []).map((h) => (h.dir ? h : { src: h.pt, out: h.zh, dir: 'pt-zh' }));
   function renderHistory() {
     const ul = $('hist');
     ul.innerHTML = '';
     if (!history.length) { ul.innerHTML = '<li class="empty" style="cursor:default;display:block">Nada salvo ainda. Use ☆ Salvar para guardar traduções.</li>'; return; }
     history.forEach((h) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="pt">${esc(h.pt)}</span><span class="zh">${esc(h.zh)}</span>`;
+      const flag = h.dir === 'zh-pt' ? '中→PT' : 'PT→中';
+      li.innerHTML = `<span class="pt"><small class="tag">${flag}</small> ${esc(h.src)}</span><span class="zh">${esc(h.out)}</span>`;
       li.title = 'Clique para carregar';
-      li.onclick = () => { src.value = h.pt; cache.set(h.pt, { text: h.zh, engine: 'histórico' }); schedule(); run(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      li.onclick = () => {
+        setDir(h.dir);
+        cache.set(h.dir + '|' + h.src, { text: h.out, engine: 'histórico' });
+        setSource(h.src);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
       ul.appendChild(li);
     });
   }
   btn.save.onclick = () => {
-    if (!current.zh || !current.pt) return;
-    history = [{ pt: current.pt, zh: current.zh }, ...history.filter((h) => h.pt !== current.pt)].slice(0, MAX_HISTORY);
+    if (!current.out || !current.src) return;
+    history = [{ src: current.src, out: current.out, dir }, ...history.filter((h) => !(h.src === current.src && h.dir === dir))].slice(0, MAX_HISTORY);
     store.set(HIST_KEY, history); renderHistory(); toast('Salvo no histórico');
   };
   btn.clearHist.onclick = () => { if (!history.length || !confirm('Apagar todo o histórico?')) return; history = []; store.set(HIST_KEY, history); renderHistory(); };
   renderHistory();
 
   // ---------- Frases rápidas ----------
-  const ph = $('phrases');
-  QUICK.forEach((q) => {
-    const b = document.createElement('button');
-    b.textContent = q;
-    b.onclick = () => { src.value = q; schedule(); run(); src.focus(); };
-    ph.appendChild(b);
-  });
+  function renderPhrases() {
+    const ph = $('phrases');
+    ph.innerHTML = '';
+    D().phrases.forEach((q) => {
+      const b = document.createElement('button');
+      b.textContent = q;
+      b.onclick = () => { setSource(q); src.focus(); };
+      ph.appendChild(b);
+    });
+  }
 
   // ---------- Tema ----------
   const root = document.documentElement;
@@ -465,6 +607,8 @@
     else if (e.key === 'Escape') { clearAll(); }
     else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); copy(); }
   });
+
+  setDir(dir);
 })();
 </script>
 </body>

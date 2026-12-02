@@ -18,10 +18,10 @@ android {
         applicationId 'com.tradutorptzh.app'
         minSdk 24
         targetSdk 35
-        // No GitHub Actions o número da versão vem do número da execução (-PversionCode=N).
-        def code = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+        // Versão local: 2 (1.1). No GitHub Actions vem de -PversionCode=N (100 + número da execução).
+        def code = (project.findProperty('versionCode') ?: '2').toString().toInteger()
         versionCode code
-        versionName "1.0.${code}"
+        versionName code < 100 ? '1.1' : "1.1.${code - 100}"
     }
 
     // Assinatura: a chave NÃO fica no Git. Vem de android/keystore.properties (local)

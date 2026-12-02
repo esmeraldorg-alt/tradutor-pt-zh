@@ -42,13 +42,13 @@ jobs:
         working-directory: android
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tradutor.keystore"
-          KEYSTORE_FILE="$RUNNER_TEMP/tradutor.keystore" ./gradlew assembleRelease -PversionCode=$((GITHUB_RUN_NUMBER + 1)) --no-daemon
+          KEYSTORE_FILE="$RUNNER_TEMP/tradutor.keystore" ./gradlew assembleRelease -PversionCode=$((GITHUB_RUN_NUMBER + 100)) --no-daemon
       - name: Publicar release
         if: steps.key.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="1.0.$((GITHUB_RUN_NUMBER + 1))"
+          V="1.1.$GITHUB_RUN_NUMBER"
           cp android/app/build/outputs/apk/release/app-release.apk tradutor-pt-zh.apk
           gh release create "apk-v$V" tradutor-pt-zh.apk \
             --title "App Android v$V" \

@@ -1,15 +1,15 @@
-# 📘 PROJETO — Tradutor instantâneo PT-BR → Chinês simplificado
+# 📘 PROJETO — Tradutor instantâneo PT-BR ⇄ Chinês simplificado
 
 > Arquivo de referência para revisar sempre que voltar ao projeto.
 
 ## Objetivo
-Traduzir texto em **português do Brasil** para **chinês simplificado (简体中文)** em tempo real, enquanto a pessoa digita ou fala, mostrando o **pinyin** e permitindo **ouvir a pronúncia**.
+Traduzir em tempo real entre **português do Brasil** e **chinês simplificado (简体中文)**, **nos dois sentidos**, enquanto a pessoa digita ou fala, mostrando o **pinyin** e permitindo **ouvir a pronúncia**. Também serve para conversar: a pessoa toca em "🎤 Ouvir chinês", o chinês falado vira português na tela (e em voz alta).
 
 ## Status
 - [x] Versão 1.0 funcional (02/12/2026)
 - [x] Repositório no GitHub (público): https://github.com/esmeraldorg-alt/tradutor-pt-zh
 - [x] Publicado online: https://esmeraldorg-alt.github.io/tradutor-pt-zh/
-- [x] App Android (APK) v1.0.1 gerado e entregue (02/12/2026)
+- [x] App Android (APK) **v1.1** (bidirecional) gerado e entregue (02/12/2026)
   - Download direto: https://esmeraldorg-alt.github.io/tradutor-pt-zh/downloads/tradutor-pt-zh.apk (arquivo `downloads/tradutor-pt-zh.apk`)
 - [ ] Geração automática do APK no GitHub: falta configurar 2 Secrets (veja "App Android")
 
@@ -24,7 +24,7 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 - **Instalar:** abra o arquivo `.apk` no celular e permita "instalar apps de fontes desconhecidas" quando o Android pedir.
 - **Como funciona:** app nativo (Java) com uma WebView que abre o `index.html` embutido no APK. A página detecta `window.AndroidBridge` e usa recursos nativos do Android:
   - 🔊 leitura em voz alta: `TextToSpeech` (se faltar a voz em chinês, instale em Configurações → Texto para fala)
-  - 🎤 ditado: `RecognizerIntent` (a tela de voz do Google), em pt-BR
+  - 🎤 ditado: `RecognizerIntent` (a tela de voz do Google), em pt-BR ou zh-CN conforme o botão
   - ⧉ copiar: `ClipboardManager`
 - **Pacote:** `com.tradutorptzh.app` · minSdk 24 (Android 7) · targetSdk 35 (Android 15)
 - **Compilar localmente:** `cd android && ./gradlew assembleRelease`, o que exige o Android SDK (`ANDROID_HOME` ou `local.properties`). O APK sai em `android/app/build/outputs/apk/release/app-release.apk`.
@@ -51,12 +51,16 @@ Sem os Secrets, a Action só mostra um aviso e não falha.
 | Recurso | Detalhe |
 |---|---|
 | Tradução instantânea | Espera 350 ms após a digitação (debounce) e cancela pedidos antigos (AbortController) |
+| **Dois sentidos** | PT → 中文 e 中文 → PT. O sentido é **detectado sozinho** pelo texto (mais ideogramas que letras = chinês). O botão ⇄ inverte e usa a tradução como novo texto |
+| **🎤 Falar português / 🎤 Ouvir chinês** | Dois botões de microfone: cada um ouve um idioma e já ajusta o sentido |
+| **Ler em voz alta** | Depois de usar o microfone, lê a tradução automaticamente (bom para conversar); dá para desligar |
+| Pinyin da entrada | Quando o texto digitado é chinês, o pinyin aparece embaixo dele |
 | Pinyin | Aparece sobre cada ideograma (`<ruby>`), com a biblioteca `pinyin-pro@3.26.0`; dá para ligar e desligar |
 | Ouvir | Voz do navegador (`speechSynthesis`) em zh-CN e pt-BR, com modo 🐢 lento para o chinês |
 | Falar | Ditado em português (`SpeechRecognition`), que funciona no Chrome e no Edge |
 | Copiar | Botão ou atalho Ctrl+Shift+C |
-| Histórico | Botão ☆ Salvar guarda até 30 traduções no `localStorage` do navegador |
-| Frases rápidas | Atalhos para frases comuns de viagem |
+| Histórico | Botão ☆ Salvar guarda até 30 traduções no `localStorage`, com etiqueta PT→中 ou 中→PT (o histórico antigo continua funcionando) |
+| Frases rápidas | Frases comuns de viagem; mudam conforme o sentido (em português ou em chinês) |
 | Cache | Textos repetidos não geram nova chamada à API |
 | Textos longos | Até 5000 caracteres, divididos em pedaços nas quebras de frase |
 | Tema | Claro ou escuro automático, com botão para alternar |
@@ -82,9 +86,9 @@ Sem os Secrets, a Action só mostra um aviso e não falha.
 - Não funciona offline.
 
 ## Ideias para próximas versões
-- [ ] Tradução inversa (中文 → PT)
+- [x] ~~Tradução inversa (中文 → PT)~~ (feito na v1.1)
 - [ ] Usar a API do Claude ou uma API oficial (Google Cloud, DeepL) com chave própria
-- [ ] Modo conversa (duas pessoas, alternando idiomas)
+- [ ] Modo conversa contínuo (microfone fica ligado e alterna idiomas sozinho)
 - [ ] Exportar o histórico (CSV)
 - [ ] Publicar na Play Store (exige conta de desenvolvedor)
 
@@ -104,6 +108,7 @@ Teste automatizado com Playwright (APIs simuladas):
 - **02/12/2026**: repositório publicado no GitHub.
 - **02/12/2026**: site no ar via GitHub Pages (branch `gh-pages`, sincronizada pela Action `publicar-site.yml`).
 - **02/12/2026, app v1.0.1**: app Android (APK) com voz nativa e a Action `gerar-apk.yml`.
+- **02/12/2026, v1.1**: tradução nos **dois sentidos** (中文 → PT), botões "🎤 Falar português" e "🎤 Ouvir chinês", detecção automática do idioma, botão ⇄, leitura automática da tradução, pinyin da entrada, frases rápidas em chinês e histórico com sentido. APK v1.1 (versionCode 2).
 
 ## Git
 - Repositório: https://github.com/esmeraldorg-alt/tradutor-pt-zh (público)

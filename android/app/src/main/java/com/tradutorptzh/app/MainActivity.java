@@ -177,7 +177,8 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                 i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-                i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale em português");
+                i.putExtra(RecognizerIntent.EXTRA_PROMPT,
+                        lang.startsWith("zh") ? "请说中文 · Ouvindo chinês" : "Fale em português");
                 try {
                     startActivityForResult(i, REQ_SPEECH);
                 } catch (ActivityNotFoundException e) {
