@@ -10,6 +10,7 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 - [x] Repositório no GitHub (público): https://github.com/esmeraldorg-alt/tradutor-pt-zh
 - [x] Publicado online: https://esmeraldorg-alt.github.io/tradutor-pt-zh/
 - [x] App Android (APK) v1.0.1 gerado e entregue (02/12/2026)
+  - Download direto: https://esmeraldorg-alt.github.io/tradutor-pt-zh/downloads/tradutor-pt-zh.apk (arquivo `downloads/tradutor-pt-zh.apk`)
 - [ ] Geração automática do APK no GitHub: falta configurar 2 Secrets (veja "App Android")
 
 ## Como usar

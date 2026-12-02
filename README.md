@@ -5,7 +5,7 @@ Tradutor em tempo real de **português do Brasil** para **chinês simplificado**
 ## Como usar
 **Use online:** https://esmeraldorg-alt.github.io/tradutor-pt-zh/
 
-**App Android:** projeto na pasta [`android/`](android/); veja "App Android" no PROJETO.md.
+**App Android:** [baixar o APK](https://esmeraldorg-alt.github.io/tradutor-pt-zh/downloads/tradutor-pt-zh.apk) · projeto na pasta [`android/`](android/); veja "App Android" no PROJETO.md.
 
 Ou abra o `index.html` no navegador. Não precisa instalar nada, mas precisa de internet.
 
