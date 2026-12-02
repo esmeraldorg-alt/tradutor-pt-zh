@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tradutor PT → 中文</title>
+<meta name="description" content="Tradutor instantâneo de português (Brasil) para chinês simplificado, com pinyin e pronúncia.">
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #f0eee9;
+    --text: #1d1c1a;
+    --muted: #6b6862;
+    --border: #e2dfd8;
+    --accent: #c8102e;
+    --accent-soft: #fbe9ec;
+    --ok: #2e7d4f;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --surface: #1d1d1b; --surface-2: #262624; --text: #ecebe8;
+      --muted: #a09d96; --border: #33322f; --accent: #ff5a6e; --accent-soft: #3a1d22;
+      --ok: #6fcf97; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141413; --surface: #1d1d1b; --surface-2: #262624; --text: #ecebe8;
+    --muted: #a09d96; --border: #33322f; --accent: #ff5a6e; --accent-soft: #3a1d22;
+    --ok: #6fcf97; --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 10px; }
+  h1 .logo { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 1.1rem; }
+  .langs { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--muted); }
+  .langs b { color: var(--text); font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 280px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .9rem; color: var(--muted); gap: 8px; }
+  .card-head .title { font-weight: 600; color: var(--text); }
+  .card-body { flex: 1; position: relative; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+  textarea {
+    width: 100%; height: 100%; min-height: 220px; resize: vertical; border: 0; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-size: 1.15rem; padding: 14px; display: block;
+  }
+  textarea::placeholder { color: var(--muted); }
+
+  .output { padding: 14px; font-size: 1.5rem; line-height: 1.9; min-height: 220px; white-space: pre-wrap; word-break: break-word; }
+  .output.placeholder { color: var(--muted); font-size: 1.15rem; line-height: 1.5; }
+  .output ruby { ruby-align: center; }
+  .output rt { font-size: .5em; color: var(--muted); letter-spacing: 0; }
+  .pinyin-line { padding: 0 14px 14px; color: var(--muted); font-size: 1rem; }
+  .pinyin-line:empty { display: none; }
+
+  .status { font-size: .82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .status.loading .dot { background: var(--accent); animation: pulse 1s infinite ease-in-out; }
+  .status.ok .dot { background: var(--ok); }
+  .status.err .dot { background: var(--accent); }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  .btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: .88rem; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 34px;
+  }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .count { font-size: .8rem; color: var(--muted); }
+
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; cursor: pointer; user-select: none; }
+  .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  section.history { margin-top: 28px; }
+  section.history h2 { font-size: 1rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .hist-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .hist-list li {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .hist-list li:hover { border-color: var(--muted); }
+  .hist-list .pt { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-list .zh { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 520px) { .hist-list li { grid-template-columns: 1fr; gap: 2px; } }
+  .empty { color: var(--muted); font-size: .9rem; }
+
+  .phrases { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+  .phrases button { border-radius: 999px; font-size: .85rem; }
+
+  footer { margin-top: 32px; font-size: .8rem; color: var(--muted); text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: .9rem; opacity: 0; transition: .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="logo" aria-hidden="true">译</span> Tradutor instantâneo</h1>
+    <div class="langs"><b>Português (BR)</b> → <b>中文 (简体)</b>
+      <button id="themeBtn" title="Alternar tema" aria-label="Alternar tema claro/escuro">◐</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <span class="title">Português</span>
+        <span class="count" id="count">0 / 5000</span>
+      </div>
+      <div class="card-body">
+        <label for="src" class="sr-only">Texto em português</label>
+        <textarea id="src" maxlength="5000" placeholder="Digite ou fale em português… a tradução aparece na hora." autofocus></textarea>
+      </div>
+      <div class="card-foot">
+        <div class="btns">
+          <button id="micBtn" title="Falar em português">🎤 Falar</button>
+          <button id="speakPtBtn" title="Ouvir em português">🔊 Ouvir</button>
+          <button id="clearBtn" title="Limpar (Esc)">✕ Limpar</button>
+        </div>
+        <span class="status" id="status"><span class="dot"></span><span id="statusText">Pronto</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="title">中文 (简体)</span>
+        <label class="toggle"><input type="checkbox" id="pinyinToggle" checked> Pinyin</label>
+      </div>
+      <div class="card-body">
+        <div class="output placeholder" id="out" aria-live="polite">A tradução aparecerá aqui.</div>
+        <div class="pinyin-line" id="pinyinLine"></div>
+      </div>
+      <div class="card-foot">
+        <div class="btns">
+          <button id="speakZhBtn" title="Ouvir em chinês" disabled>🔊 Ouvir</button>
+          <button id="slowBtn" title="Pronúncia lenta">🐢 Lento</button>
+          <button id="copyBtn" title="Copiar tradução" disabled>⧉ Copiar</button>
+          <button id="saveBtn" title="Salvar no histórico" disabled>☆ Salvar</button>
+        </div>
+        <span class="count" id="engine"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phrases" id="phrases" aria-label="Frases rápidas"></div>
+
+  <section class="history">
+    <h2>Histórico <button id="clearHistBtn">Apagar histórico</button></h2>
+    <ul class="hist-list" id="hist"></ul>
+  </section>
+
+  <footer>Atalhos: <b>Ctrl + Enter</b> traduz já · <b>Esc</b> limpa · <b>Ctrl + Shift + C</b> copia a tradução</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js" defer></script>
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Configuração ----------
+  const DEBOUNCE_MS = 350;
+  const MAX_HISTORY = 30;
+  const HIST_KEY = 'tradutor-pt-zh:historico';
+  const THEME_KEY = 'tradutor-pt-zh:tema';
+  const QUICK = ['Olá, tudo bem?', 'Obrigado!', 'Quanto custa?', 'Onde fica o banheiro?', 'Eu não entendo.', 'Prazer em conhecer você.', 'Pode falar mais devagar?'];
+
+  // ---------- Elementos ----------
+  const $ = (id) => document.getElementById(id);
+  const src = $('src'), out = $('out'), pinyinLine = $('pinyinLine'), count = $('count');
+  const status = $('status'), statusText = $('statusText'), engineEl = $('engine');
+  const pinyinToggle = $('pinyinToggle');
+  const btn = { mic: $('micBtn'), speakPt: $('speakPtBtn'), clear: $('clearBtn'), speakZh: $('speakZhBtn'), slow: $('slowBtn'), copy: $('copyBtn'), save: $('saveBtn'), clearHist: $('clearHistBtn'), theme: $('themeBtn') };
+
+  // ---------- Armazenamento seguro ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  // ---------- Motores de tradução ----------
+  // Divide textos longos em pedaços, respeitando quebras de frase.
+  function chunk(text, size) {
+    if (text.length <= size) return [text];
+    const parts = [];
+    let rest = text;
+    while (rest.length > size) {
+      let cut = Math.max(rest.lastIndexOf('\n', size), rest.lastIndexOf('. ', size), rest.lastIndexOf('! ', size), rest.lastIndexOf('? ', size));
+      if (cut < size * 0.5) cut = rest.lastIndexOf(' ', size);
+      if (cut <= 0) cut = size; else cut += 1;
+      parts.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    if (rest) parts.push(rest);
+    return parts;
+  }
+
+  const engines = [
+    {
+      name: 'Google',
+      max: 1800,
+      async translate(text, signal) {
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=zh-CN&dt=t&q=' + encodeURIComponent(text);
+        const r = await fetch(url, { signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error('Resposta inválida');
+        return data[0].map((seg) => (seg && seg[0]) || '').join('');
+      }
+    },
+    {
+      name: 'MyMemory',
+      max: 450,
+      async translate(text, signal) {
+        const url = 'https://api.mymemory.translated.net/get?langpair=pt-BR|zh-CN&q=' + encodeURIComponent(text);
+        const r = await fetch(url, { signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        const t = data && data.responseData && data.responseData.translatedText;
+        if (!t || data.responseStatus >= 400) throw new Error(data.responseDetails || 'Falha');
+        return t;
+      }
+    }
+  ];
+
+  async function translate(text, signal) {
+    let lastErr;
+    for (const eng of engines) {
+      try {
+        const pieces = chunk(text, eng.max);
+        const results = [];
+        for (const p of pieces) {
+          // Preserva espaços/quebras nas bordas de cada pedaço.
+          const lead = p.match(/^\s*/)[0], trail = p.match(/\s*$/)[0];
+          const core = p.trim();
+          results.push(lead + (core ? await eng.translate(core, signal) : '') + trail);
+        }
+        return { text: results.join(''), engine: eng.name };
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Sem tradutor disponível');
+  }
+
+  // ---------- Pinyin ----------
+  function pinyinParts(zh) {
+    const lib = window.pinyinPro;
+    if (!lib) return null;
+    try { return lib.pinyin(zh, { type: 'all' }); } catch { return null; }
+  }
+  function pinyinString(zh) {
+    const lib = window.pinyinPro;
+    if (!lib) return '';
+    try { return lib.pinyin(zh, { nonZh: 'consecutive' }); } catch { return ''; }
+  }
+
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function render(zh) {
+    current.zh = zh;
+    const has = !!zh;
+    out.classList.toggle('placeholder', !has);
+    [btn.speakZh, btn.copy, btn.save].forEach((b) => (b.disabled = !has));
+    pinyinLine.textContent = '';
+    if (!has) { out.textContent = 'A tradução aparecerá aqui.'; return; }
+
+    const parts = pinyinToggle.checked ? pinyinParts(zh) : null;
+    if (parts && Array.isArray(parts)) {
+      out.innerHTML = parts.map((p) =>
+        p.isZh ? `<ruby>${esc(p.origin)}<rt>${esc(p.pinyin)}</rt></ruby>` : esc(p.origin)
+      ).join('');
+    } else {
+      out.textContent = zh;
+      if (pinyinToggle.checked) pinyinLine.textContent = pinyinString(zh);
+    }
+  }
+
+  // ---------- Fluxo instantâneo ----------
+  const cache = new Map();
+  const current = { pt: '', zh: '' };
+  let timer = null, controller = null, reqId = 0;
+
+  function setStatus(kind, text) {
+    status.className = 'status ' + (kind || '');
+    statusText.textContent = text;
+  }
+
+  async function run() {
+    clearTimeout(timer);
+    const text = src.value;
+    const key = text.trim();
+    current.pt = key;
+    if (!key) { if (controller) controller.abort(); render(''); setStatus('', 'Pronto'); engineEl.textContent = ''; return; }
+
+    if (cache.has(key)) {
+      const c = cache.get(key);
+      render(c.text); setStatus('ok', 'Traduzido'); engineEl.textContent = 'via ' + c.engine;
+      return;
+    }
+
+    if (controller) controller.abort();
+    controller = new AbortController();
+    const id = ++reqId;
+    setStatus('loading', 'Traduzindo…');
+    try {
+      const res = await translate(text, controller.signal);
+      if (id !== reqId) return;
+      res.text = res.text.trim();
+      cache.set(key, res);
+      render(res.text);
+      setStatus('ok', 'Traduzido');
+      engineEl.textContent = 'via ' + res.engine;
+    } catch (e) {
+      if (e.name === 'AbortError' || id !== reqId) return;
+      setStatus('err', navigator.onLine ? 'Erro ao traduzir — tente de novo' : 'Sem internet');
+      engineEl.textContent = '';
+    }
+  }
+
+  function schedule() {
+    count.textContent = `${src.value.length} / 5000`;
+    clearTimeout(timer);
+    timer = setTimeout(run, DEBOUNCE_MS);
+  }
+
+  src.addEventListener('input', schedule);
+  pinyinToggle.addEventListener('change', () => render(current.zh));
+  window.addEventListener('load', () => { if (current.zh) render(current.zh); });
+
+  // ---------- Voz (fala e reconhecimento) ----------
+  let slow = false;
+  function speak(text, lang) {
+    if (!('speechSynthesis' in window) || !text) return toast('Seu navegador não suporta leitura em voz alta');
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = lang.startsWith('zh') && slow ? 0.6 : 1;
+    const voice = speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith(lang.toLowerCase()));
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }
+  btn.speakZh.onclick = () => speak(current.zh, 'zh-CN');
+  btn.speakPt.onclick = () => speak(src.value.trim(), 'pt-BR');
+  btn.slow.onclick = () => { slow = !slow; btn.slow.classList.toggle('active', slow); };
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false;
+  if (!SR) { btn.mic.disabled = true; btn.mic.title = 'Reconhecimento de voz não suportado neste navegador'; }
+  btn.mic.onclick = () => {
+    if (!SR) return;
+    if (listening) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = 'pt-BR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    const base = src.value ? src.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = (ev) => {
+      let t = '';
+      for (const r of ev.results) t += r[0].transcript;
+      src.value = base + t;
+      schedule();
+    };
+    rec.onstart = () => { listening = true; btn.mic.classList.add('active'); btn.mic.textContent = '■ Parar'; };
+    rec.onend = rec.onerror = () => { listening = false; btn.mic.classList.remove('active'); btn.mic.textContent = '🎤 Falar'; };
+    rec.start();
+  };
+
+  // ---------- Copiar, limpar, toast ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+  async function copy() {
+    if (!current.zh) return;
+    try { await navigator.clipboard.writeText(current.zh); toast('Tradução copiada'); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = current.zh; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('Tradução copiada'); } catch { toast('Não foi possível copiar'); }
+      ta.remove();
+    }
+  }
+  btn.copy.onclick = copy;
+  function clearAll() { src.value = ''; schedule(); run(); src.focus(); }
+  btn.clear.onclick = clearAll;
+
+  // ---------- Histórico ----------
+  let history = store.get(HIST_KEY, []);
+  function renderHistory() {
+    const ul = $('hist');
+    ul.innerHTML = '';
+    if (!history.length) { ul.innerHTML = '<li class="empty" style="cursor:default;display:block">Nada salvo ainda. Use ☆ Salvar para guardar traduções.</li>'; return; }
+    history.forEach((h) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="pt">${esc(h.pt)}</span><span class="zh">${esc(h.zh)}</span>`;
+      li.title = 'Clique para carregar';
+      li.onclick = () => { src.value = h.pt; cache.set(h.pt, { text: h.zh, engine: 'histórico' }); schedule(); run(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      ul.appendChild(li);
+    });
+  }
+  btn.save.onclick = () => {
+    if (!current.zh || !current.pt) return;
+    history = [{ pt: current.pt, zh: current.zh }, ...history.filter((h) => h.pt !== current.pt)].slice(0, MAX_HISTORY);
+    store.set(HIST_KEY, history); renderHistory(); toast('Salvo no histórico');
+  };
+  btn.clearHist.onclick = () => { if (!history.length || !confirm('Apagar todo o histórico?')) return; history = []; store.set(HIST_KEY, history); renderHistory(); };
+  renderHistory();
+
+  // ---------- Frases rápidas ----------
+  const ph = $('phrases');
+  QUICK.forEach((q) => {
+    const b = document.createElement('button');
+    b.textContent = q;
+    b.onclick = () => { src.value = q; schedule(); run(); src.focus(); };
+    ph.appendChild(b);
+  });
+
+  // ---------- Tema ----------
+  const root = document.documentElement;
+  const savedTheme = store.get(THEME_KEY, null);
+  if (savedTheme) root.dataset.theme = savedTheme;
+  btn.theme.onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    store.set(THEME_KEY, root.dataset.theme);
+  };
+
+  // ---------- Atalhos ----------
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    else if (e.key === 'Escape') { clearAll(); }
+    else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); copy(); }
+  });
+})();
+</script>
+</body>
+</html>
