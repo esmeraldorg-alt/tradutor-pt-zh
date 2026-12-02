@@ -1,0 +1,8 @@
+build/
+.gradle/
+local.properties
+*.apk
+# Chave de assinatura: NUNCA versionar
+*.keystore
+*.jks
+keystore.properties

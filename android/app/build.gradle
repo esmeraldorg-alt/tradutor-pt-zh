@@ -1,0 +1,70 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Copia o tradutor web (index.html da raiz do repositório) para dentro do APK.
+def webAssetsDir = layout.buildDirectory.dir('generated/webassets')
+tasks.register('copyWebAssets', Copy) {
+    from(rootProject.file('../index.html'))
+    into(webAssetsDir)
+}
+tasks.named('preBuild') { dependsOn 'copyWebAssets' }
+
+android {
+    namespace 'com.tradutorptzh.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.tradutorptzh.app'
+        minSdk 24
+        targetSdk 35
+        // No GitHub Actions o número da versão vem do número da execução (-PversionCode=N).
+        def code = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+        versionCode code
+        versionName "1.0.${code}"
+    }
+
+    // Assinatura: a chave NÃO fica no Git. Vem de android/keystore.properties (local)
+    // ou das variáveis KEYSTORE_FILE / KEYSTORE_PASSWORD (GitHub Actions, via Secrets).
+    def ks = new Properties()
+    def ksPropsFile = rootProject.file('keystore.properties')
+    if (ksPropsFile.exists()) ksPropsFile.withInputStream { ks.load(it) }
+    def ksFile = ks.getProperty('storeFile') ? rootProject.file(ks.getProperty('storeFile'))
+            : (System.getenv('KEYSTORE_FILE') ? file(System.getenv('KEYSTORE_FILE')) : null)
+    def ksPass = ks.getProperty('storePassword') ?: System.getenv('KEYSTORE_PASSWORD')
+    def hasKey = ksFile != null && ksFile.exists() && ksPass
+
+    signingConfigs {
+        if (hasKey) {
+            app {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias ks.getProperty('keyAlias') ?: 'tradutor'
+                keyPassword ks.getProperty('keyPassword') ?: ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Sem a chave, assina com a chave de debug (instala, mas não atualiza a versão oficial).
+            signingConfig hasKey ? signingConfigs.app : signingConfigs.debug
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += [webAssetsDir]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

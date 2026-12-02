@@ -349,9 +349,13 @@
   window.addEventListener('load', () => { if (current.zh) render(current.zh); });
 
   // ---------- Voz (fala e reconhecimento) ----------
+  // Dentro do app Android, a voz e a área de transferência usam recursos nativos.
+  const NATIVE = window.AndroidBridge || null;
   let slow = false;
   function speak(text, lang) {
-    if (!('speechSynthesis' in window) || !text) return toast('Seu navegador não suporta leitura em voz alta');
+    if (!text) return;
+    if (NATIVE) { NATIVE.speak(text, lang, lang.startsWith('zh') && slow ? 0.6 : 1); return; }
+    if (!('speechSynthesis' in window)) return toast('Seu navegador não suporta leitura em voz alta');
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
@@ -366,8 +370,15 @@
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, listening = false;
-  if (!SR) { btn.mic.disabled = true; btn.mic.title = 'Reconhecimento de voz não suportado neste navegador'; }
+  if (!SR && !NATIVE) { btn.mic.disabled = true; btn.mic.title = 'Reconhecimento de voz não suportado neste navegador'; }
+  window.__nativeSpeechResult = (t) => {
+    btn.mic.classList.remove('active');
+    if (!t) return;
+    src.value = (src.value ? src.value.replace(/\s*$/, ' ') : '') + t;
+    schedule();
+  };
   btn.mic.onclick = () => {
+    if (NATIVE) { btn.mic.classList.add('active'); NATIVE.listen('pt-BR'); return; }
     if (!SR) return;
     if (listening) { rec.stop(); return; }
     rec = new SR();
@@ -395,6 +406,7 @@
   }
   async function copy() {
     if (!current.zh) return;
+    if (NATIVE) { NATIVE.copy(current.zh); toast('Tradução copiada'); return; }
     try { await navigator.clipboard.writeText(current.zh); toast('Tradução copiada'); }
     catch {
       const ta = document.createElement('textarea'); ta.value = current.zh; document.body.appendChild(ta); ta.select();

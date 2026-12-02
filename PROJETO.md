@@ -9,6 +9,8 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 - [x] Versão 1.0 funcional (02/12/2026)
 - [x] Repositório no GitHub (público): https://github.com/esmeraldorg-alt/tradutor-pt-zh
 - [x] Publicado online: https://esmeraldorg-alt.github.io/tradutor-pt-zh/
+- [x] App Android (APK) v1.0.1 gerado e entregue (02/12/2026)
+- [ ] Geração automática do APK no GitHub: falta configurar 2 Secrets (veja "App Android")
 
 ## Como usar
 **Online:** https://esmeraldorg-alt.github.io/tradutor-pt-zh/ (abre também no celular)
@@ -16,6 +18,33 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 1. Abra o arquivo `index.html` no navegador (Chrome ou Edge recomendados).
 2. Digite em português: a tradução aparece sozinha cerca de 0,35 s depois que você para de digitar.
 3. Precisa de internet, porque a tradução é feita por serviços on-line.
+
+## App Android (APK)
+- **Instalar:** abra o arquivo `.apk` no celular e permita "instalar apps de fontes desconhecidas" quando o Android pedir.
+- **Como funciona:** app nativo (Java) com uma WebView que abre o `index.html` embutido no APK. A página detecta `window.AndroidBridge` e usa recursos nativos do Android:
+  - 🔊 leitura em voz alta: `TextToSpeech` (se faltar a voz em chinês, instale em Configurações → Texto para fala)
+  - 🎤 ditado: `RecognizerIntent` (a tela de voz do Google), em pt-BR
+  - ⧉ copiar: `ClipboardManager`
+- **Pacote:** `com.tradutorptzh.app` · minSdk 24 (Android 7) · targetSdk 35 (Android 15)
+- **Compilar localmente:** `cd android && ./gradlew assembleRelease`, o que exige o Android SDK (`ANDROID_HOME` ou `local.properties`). O APK sai em `android/app/build/outputs/apk/release/app-release.apk`.
+
+### 🔑 Chave de assinatura (IMPORTANTE)
+- O APK é assinado com a chave `tradutor.keystore`. **Ela NÃO está no Git** (o `.gitignore` a bloqueia), porque o repositório é público.
+- Sem essa mesma chave, não dá para lançar atualizações que instalem por cima do app: seria preciso desinstalar e instalar de novo.
+- A chave e a senha (`keystore.properties`) foram entregues ao dono do projeto. **Guarde as duas num lugar seguro** (Google Drive pessoal, gerenciador de senhas).
+- Para compilar localmente, coloque `tradutor.keystore` e `keystore.properties` dentro da pasta `android/`.
+- Impressão digital SHA-256 do certificado: `86:9B:D2:CC:77:E0:8B:84:FD:A2:F6:68:4D:CE:E0:90:C0:B0:90:9D:3C:3B:B3:02:BA:DB:94:5A:68:CE:35:81`
+
+### Geração automática no GitHub (opcional)
+A Action `.github/workflows/gerar-apk.yml` compila e publica um Release a cada push que altere `index.html` ou `android/`. Para ligar:
+1. Em GitHub → Settings → Secrets and variables → Actions → **New repository secret**, crie:
+   - `KEYSTORE_BASE64`: o conteúdo do arquivo `tradutor.keystore.base64.txt`
+   - `KEYSTORE_PASSWORD`: a senha que está em `keystore.properties` (linha `storePassword`)
+2. Rode a Action "Gerar APK" (aba Actions → Run workflow).
+3. O link fixo passa a funcionar: https://github.com/esmeraldorg-alt/tradutor-pt-zh/releases/latest/download/tradutor-pt-zh.apk
+4. Depois disso, dá para recolocar o link "Baixar app Android" no site.
+
+Sem os Secrets, a Action só mostra um aviso e não falha.
 
 ## Funcionalidades
 | Recurso | Detalhe |
@@ -38,7 +67,8 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 - **Ctrl + Shift + C**: copia a tradução
 
 ## Arquitetura
-- **Um único arquivo**: `index.html` (HTML, CSS e JS juntos), sem build e sem dependências instaladas.
+- **Web**: um único arquivo, `index.html` (HTML, CSS e JS juntos), sem build e sem dependências instaladas.
+- **Android**: pasta `android/` (projeto Gradle). O `index.html` é copiado para dentro do APK durante a compilação, ou seja, existe uma única fonte do tradutor.
 - **Motores de tradução** (array `engines` no script, usados em ordem):
   1. **Google Translate** (endpoint público `translate.googleapis.com/translate_a/single?client=gtx`), com pedaços de até 1800 caracteres
   2. **MyMemory** (`api.mymemory.translated.net`), usado se o Google falhar, com pedaços de até 450 caracteres
@@ -55,7 +85,7 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 - [ ] Usar a API do Claude ou uma API oficial (Google Cloud, DeepL) com chave própria
 - [ ] Modo conversa (duas pessoas, alternando idiomas)
 - [ ] Exportar o histórico (CSV)
-- [ ] PWA instalável no celular
+- [ ] Publicar na Play Store (exige conta de desenvolvedor)
 
 ## Testes realizados
 Teste automatizado com Playwright (APIs simuladas):
@@ -72,6 +102,7 @@ Teste automatizado com Playwright (APIs simuladas):
 - **02/12/2026, v1.0**: versão inicial.
 - **02/12/2026**: repositório publicado no GitHub.
 - **02/12/2026**: site no ar via GitHub Pages (branch `gh-pages`, sincronizada pela Action `publicar-site.yml`).
+- **02/12/2026, app v1.0.1**: app Android (APK) com voz nativa e a Action `gerar-apk.yml`.
 
 ## Git
 - Repositório: https://github.com/esmeraldorg-alt/tradutor-pt-zh (público)
