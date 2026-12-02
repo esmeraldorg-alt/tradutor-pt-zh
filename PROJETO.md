@@ -7,7 +7,7 @@ Traduzir texto em **português do Brasil** para **chinês simplificado (简体�
 
 ## Status
 - [x] Versão 1.0 funcional (02/12/2026)
-- [ ] Repositório remoto no GitHub (`tradutor-pt-zh`): **pendente**, pois a criação automática foi bloqueada nesta sessão
+- [x] Repositório no GitHub (público): https://github.com/esmeraldorg-alt/tradutor-pt-zh
 - [ ] Publicar online (GitHub Pages, Netlify ou Vercel)
 
 ## Como usar
@@ -68,7 +68,9 @@ Teste automatizado com Playwright (APIs simuladas):
 
 ## Histórico de alterações
 - **02/12/2026, v1.0**: versão inicial.
+- **02/12/2026**: repositório publicado no GitHub.
 
 ## Git
+- Repositório: https://github.com/esmeraldorg-alt/tradutor-pt-zh (público)
 - Branch: `main`
 - ⚠️ **Lembrete:** depois de cada alteração, faça `git add . && git commit -m "..." && git push`.
